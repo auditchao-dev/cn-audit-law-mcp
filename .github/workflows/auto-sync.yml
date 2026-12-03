@@ -1,0 +1,62 @@
+name: Weekly National Statute Auto-Sync
+
+on:
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Lookback days for incremental sync"
+        required: false
+        default: "14"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-statutes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run incremental national sync
+        env:
+          PYTHONPATH: src
+        run: |
+          DAYS="${{ github.event.inputs.days || '14' }}"
+          python3 -m cn_audit_law.cli sync --scope updates --days "$DAYS" --sleep 1.2 --report-out sync_report.json || true
+
+      - name: Re-compile curated ministry corpus
+        env:
+          PYTHONPATH: src
+        run: python3 -m cn_audit_law.cli compile-corpus
+
+      - name: Run QA gate and pytest
+        env:
+          PYTHONPATH: src
+        run: |
+          python3 -m cn_audit_law.cli qa
+          pytest -v
+
+      - name: Create Pull Request if database updated
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(data): weekly national statute sync"
+          branch: "chore/weekly-statute-sync"
+          delete-branch: true
+          title: "chore(data): Weekly National Audit Statute Auto-Sync"
+          body: |
+            Automated weekly incremental sync from `flk.npc.gov.cn` and ministry corpus compilation.
+            - Verified with `cn-audit-law qa` (6-gate quality check)
+            - Verified with `pytest -v`
+          add-paths: |
+            src/cn_audit_law/data/audit_laws.db
