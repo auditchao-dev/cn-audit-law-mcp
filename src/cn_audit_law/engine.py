@@ -577,8 +577,10 @@ def render_check_markdown(report: Dict[str, Any], target_label: str = "文本直
         detail = r.get("reason", "")
         if r.get("candidates"):
             detail += " ｜ 建议：" + " / ".join(r["candidates"])
+        ref_esc = ref.replace("|", "\\|")
+        detail_esc = detail.replace("|", "\\|")
         lines.append(
-            f"| {i} | {ref.replace('|', '\\|')} | {mark[r['verdict']]} | {r['layer']} | {detail.replace('|', '\\|')} |"
+            f"| {i} | {ref_esc} | {mark[r['verdict']]} | {r['layer']} | {detail_esc} |"
         )
     lines += [
         "",
