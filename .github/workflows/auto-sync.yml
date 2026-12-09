@@ -8,7 +8,7 @@ on:
       days:
         description: "Lookback days for incremental sync"
         required: false
-        default: "14"
+        default: "45"
 
 permissions:
   contents: write
@@ -18,10 +18,10 @@ jobs:
   sync-statutes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
@@ -32,7 +32,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          DAYS="${{ github.event.inputs.days || '14' }}"
+          DAYS="${{ github.event.inputs.days || '45' }}"
           python3 -m cn_audit_law.cli sync --scope updates --days "$DAYS" --sleep 1.2 --report-out sync_report.json || true
 
       - name: Run QA gate and pytest
