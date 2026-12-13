@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.auditchao-dev/cn-audit-law-mcp",
+  "description": "Chinese National Audit Law database (933 statutes / 50,820 articles), zero-hallucination citation verifier, version-diff CLI & zero-dep MCP server.",
+  "repository": {
+    "url": "https://github.com/auditchao-dev/cn-audit-law-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "cn-audit-law-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
