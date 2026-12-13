@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cn-audit-law-mcp"
-version = "0.1.0"
+version = "0.1.1"
 description = "Chinese National Audit Law database, zero-hallucination citation verifier, version-diff CLI, and pure-stdlib MCP server."
 readme = "README.md"
 license = {text = "MIT"}

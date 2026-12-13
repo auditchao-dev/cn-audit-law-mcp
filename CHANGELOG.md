@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.1.1] - 2026-12-13
+
+### Added
+- 新增《跨境赌博防治条例》入库。
+- 新增独立 `NOTICE` 文件承载法规正文无著作权声明。
+
+### Changed
+- `LICENSE` 精简为纯标准 MIT 协议以便 GitHub/SPDX 准确识别。
+- CI 矩阵覆盖 Python 3.10–3.13、Actions 升级至 Node 24、每周法规巡检窗口扩至 45 天。
+
+### Fixed
+- 修复 Python 3.9–3.11 下 f-string 内反斜杠语法兼容性问题。
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
