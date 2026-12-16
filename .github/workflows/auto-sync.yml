@@ -32,8 +32,57 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
+          set -euo pipefail
           DAYS="${{ github.event.inputs.days || '45' }}"
-          python3 -m cn_audit_law.cli sync --scope updates --days "$DAYS" --sleep 1.2 --report-out sync_report.json || true
+          python3 -m cn_audit_law.cli sync --scope updates --days "$DAYS" --sleep 1.2 --report-out sync_report.json
+          test -f sync_report.json
+
+      - name: Upload sync report artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: sync-report
+          path: sync_report.json
+          if-no-files-found: ignore
+
+      - name: Format sync summary for PR
+        id: sync_summary
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path("sync_report.json").read_text(encoding="utf-8"))
+          added = report.get("added") or []
+          empty_non_art = report.get("empty_non_article") or []
+          failed = report.get("failed") or []
+
+          lines = [
+              f"### Sync Summary (`{report.get('scope', 'updates')}` @ {report.get('time', '-')})",
+              f"- Pending candidates: {report.get('pending_count', 0)}",
+              f"- Added: {len(added)} | Empty non-article: {len(empty_non_art)} | Failed: {len(failed)}",
+          ]
+          if added:
+              lines.append("")
+              lines.append("#### Added Statutes")
+              for item in added:
+                  title = item.get("title") or "-"
+                  gbrq = item.get("gbrq") or "-"
+                  articles = item.get("articles", 0)
+                  lines.append(f"- {title} ({gbrq}, {articles} 条)")
+          if empty_non_art:
+              lines.append("")
+              lines.append("#### Empty Non-Article")
+              for title in empty_non_art:
+                  lines.append(f"- {title}")
+
+          markdown = "\n".join(lines)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("markdown<<EOF_SUMMARY\n")
+              fh.write(markdown)
+              fh.write("\nEOF_SUMMARY\n")
+          PY
 
       - name: Run QA gate and pytest
         env:
@@ -51,6 +100,9 @@ jobs:
           title: "chore(data): Weekly National Audit Statute Auto-Sync"
           body: |
             Automated weekly incremental sync from `flk.npc.gov.cn` and ministry corpus compilation.
+
+            ${{ steps.sync_summary.outputs.markdown }}
+
             - Verified with `cn-audit-law qa` (6-gate quality check)
             - Verified with `pytest -v`
           add-paths: |
